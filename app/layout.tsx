@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
+import { Orelega_One } from "next/font/google";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+
+const orelegaOne = Orelega_One({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-orelega-one',
+  display: 'swap',
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,9 +31,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+    <html lang="en" className={`${orelegaOne.variable} `}>
+      <body style={{ backgroundColor: "#1D222F" }}
+        className={`${geistSans.variable} ${geistMono.variable} ${orelegaOne.variable} antialiased`}
       >
         {children}
       </body>
