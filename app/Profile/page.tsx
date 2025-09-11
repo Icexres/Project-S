@@ -8,7 +8,7 @@ import { FaHeart } from "react-icons/fa";
 import { IoShare, IoShareOutline } from "react-icons/io5";
 import { FaRegCommentAlt } from "react-icons/fa";
 import ProtectedRoute from '@/lib/ProtectedRoute';
-import { getDatabase, ref, push, onValue } from "firebase/database";
+import { getDatabase, ref, push, onValue, remove, update } from "firebase/database";
 import Link from 'next/link';
 
 const Profile = () => {
@@ -90,6 +90,16 @@ useEffect(() => {
     }
   });
 }, []);
+const handleLike = (postId: string, liked: boolean) => {
+  const database = getDatabase();
+  const postLikesRef = ref(database, `posts/${postId}/likes/${user?.uid}`);
+  // If already liked, remove like; else, add like
+  if (liked) {
+    remove(postLikesRef);
+  } else {
+    update(postLikesRef, { liked: true });
+  }
+};
   return (
     <>
     <ProtectedRoute>
@@ -179,12 +189,15 @@ useEffect(() => {
 
                 {/* Post Bar (Like, Share, Comment) */}
                 <div className="post-bar py-2 flex justify-between items-center px-6">
-                  <div
-                    className={`text-xl cursor-pointer ${post.liked ? "text-red-500" : ""}`}
-                    onClick={() => setPosts(prevPosts => prevPosts.map(p => p.id === post.id ? { ...p, liked: !p.liked } : p))}
-                  >
-                    <FaHeart />
-                  </div>
+                  <div className="flex items-center">
+                    <div className={`text-xl cursor-pointer ${post.likes && user?.uid && post.likes[user.uid] ? "text-red-500" : ""}`}
+                      onClick={() => handleLike(post.id, post.likes && user?.uid && post.likes[user.uid])}>
+                          <FaHeart />
+                        </div>
+                        <span className="ml-2 text-white text-sm">
+                          {Object.keys(post.likes || {}).length}
+                        </span>
+                        </div>
                   <div className="text-2xl">
                     <IoShareOutline />
                   </div>
